@@ -161,6 +161,8 @@ helm repo update
 
 # Create monitoring namespace
 kubectl create namespace monitoring
+kubectl apply -f slack-webhook-secret.yaml -n monitoring
+kubectl apply -f alertmanager-config.yaml -n monitoring
 
 # Install kube-prometheus-stack with custom values
 helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
@@ -189,6 +191,72 @@ kubectl port-forward svc/monitoring-grafana 3000:80 -n monitoring
 ```
 
 *(Dashboard creation itself is done through the Grafana UI.)*
+
+---
+
+### 🟦 Overall Request Rate (how many requests per second)
+
+```promql
+sum(
+  rate(
+    http_server_duration_milliseconds_count{
+      exported_job="observability-demo-service"
+    }[5m]
+  )
+)
+```
+
+---
+
+### 🔴 5xx Error Rate (how many 5xx per second)
+
+```promql
+sum(
+  rate(
+    http_server_duration_milliseconds_count{
+      exported_job="observability-demo-service",
+      http_status_code=~"5.."
+    }[5m]
+  )
+)
+```
+
+---
+
+### 🟠 p95 Request Latency (ms)
+
+```promql
+histogram_quantile(
+  0.95,
+  sum(
+    rate(
+      http_server_duration_milliseconds_bucket{
+        exported_job="observability-demo-service"
+      }[5m]
+    )
+  ) by (le)
+)
+```
+
+---
+
+### 🟡 Pod Restart Count (app + collector)
+
+```promql
+sum by (pod) (
+  kube_pod_container_status_restarts_total{
+    namespace="observability-demo"
+  }
+)
+```
+
+In Grafana, for each panel you:
+
+1. Click **Add panel** → **Edit**
+2. Choose **Prometheus** as data source
+3. Paste one of the expressions above into the **Query** box
+4. Save the dashboard as `OTel Demo – Service Overview`
+
 
 ---
 

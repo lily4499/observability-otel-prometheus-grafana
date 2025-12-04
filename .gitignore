@@ -1,6 +1,7 @@
 monitoring/slack-webhook-secret.yaml
 notes.txt
 interview.txt
+otel-demo-dashboard.json
 # Node
 node_modules
 npm-debug.log*
