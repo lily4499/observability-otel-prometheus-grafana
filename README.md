@@ -1,4 +1,4 @@
-# Project 3 — Observability Stack + Application Tracing
+# Project  — Observability Stack + Application Tracing
 
 Tech stack:
 - Node.js service with OpenTelemetry (traces + metrics + correlation IDs)
