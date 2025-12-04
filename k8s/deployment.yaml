@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: observability-demo-deployment
+  namespace: observability-demo
+  labels:
+    app: observability-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: observability-demo
+  template:
+    metadata:
+      labels:
+        app: observability-demo
+    spec:
+      containers:
+        - name: observability-demo-container
+          image: laly9999/otel-demo-app:bad1
+          imagePullPolicy: IfNotPresent
+          env:
+           - name: OTEL_EXPORTER_OTLP_ENDPOINT
+             value: "http://otel-collector-opentelemetry-collector:4318"
+           - name: OTEL_EXPORTER_OTLP_PROTOCOL
+             value: "http/protobuf"
+           - name: OTEL_TRACES_EXPORTER
+             value: "otlp"
+           - name: OTEL_METRICS_EXPORTER
+             value: "otlp"
+           - name: OTEL_SERVICE_NAME
+             value: "observability-demo-service"
+           - name: PORT
+             value: "3000"
+
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"

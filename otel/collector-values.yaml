@@ -1,0 +1,115 @@
+mode: deployment
+
+image:
+  repository: otel/opentelemetry-collector-contrib
+  tag: "0.140.1"
+  pullPolicy: IfNotPresent
+
+config:
+  receivers:
+    otlp:
+      protocols:
+        http: {}
+        grpc: {}
+
+  processors:
+    batch: {}
+
+  exporters:
+    # Prometheus exporter – ONLY for metrics
+    prometheus:
+      endpoint: "0.0.0.0:8889"
+
+    # Debug exporter – replaces deprecated logging exporter
+    debug:
+      verbosity: detailed
+
+  service:
+    pipelines:
+      # Traces pipeline – NO prometheus here (prometheus doesn't support traces)
+      traces:
+        receivers: [otlp]
+        processors: [batch]
+        exporters: [debug]
+
+      # Metrics pipeline – prometheus exporter is valid here
+      metrics:
+        receivers: [otlp]
+        processors: [batch]
+        exporters: [prometheus, debug]
+
+
+
+# mode: deployment
+
+# image:
+#   repository: otel/opentelemetry-collector-contrib
+
+# config:
+#   receivers:
+#     otlp:
+#       protocols:
+#         grpc: {}
+#         http: {}
+
+#     hostmetrics:
+#       collection_interval: 10s
+#       scrapers:
+#         cpu: {}
+#         memory: {}
+#         disk: {}
+#         network: {}
+
+#   processors:
+#     batch: {}
+
+#   exporters:
+#     prometheus:
+#       endpoint: "0.0.0.0:8889"
+
+#   service:
+#     pipelines:
+#       metrics:
+#         receivers: [otlp, hostmetrics]   # 👈 now metrics can come from app OR host
+#         processors: [batch]
+#         exporters: [prometheus]
+
+
+
+
+
+
+
+
+
+
+
+# mode: deployment
+
+# image:
+#   repository: otel/opentelemetry-collector-contrib
+
+# config:
+#   receivers:
+#     otlp:
+#       protocols:
+#         grpc: {}
+#         http: {}
+
+#   processors:
+#     batch: {}
+
+#   exporters:
+#     prometheus:
+#       endpoint: "0.0.0.0:8889"
+
+#   service:
+#     pipelines:
+#       metrics:
+#         receivers: [otlp]
+#         processors: [batch]
+#         exporters: [prometheus]
+#       traces:
+#         receivers: [otlp]
+#         processors: [batch]
+#         exporters: [prometheus]

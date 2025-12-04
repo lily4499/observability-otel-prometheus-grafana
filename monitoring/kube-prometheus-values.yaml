@@ -1,0 +1,53 @@
+alertmanager:
+  alertmanagerSpec:
+    useExistingSecret: true
+    configSecret: alertmanager-monitoring-config
+    secrets:
+      - slack-api-url    # mounts Secret at /etc/alertmanager/secrets
+
+
+prometheus:
+  prometheusSpec:
+    serviceMonitorSelector: {}
+    podMonitorSelector: {}
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+grafana:
+  adminPassword: "admin123"
+  service:
+    type: ClusterIP
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+
+
+
+
+
+
+
+
+
+# grafana:
+#   adminPassword: "admin123"
+
+# prometheus:
+#   prometheusSpec:
+#     serviceMonitorSelectorNilUsesHelmValues: false
+#     podMonitorSelectorNilUsesHelmValues: false
+
+# alertmanager:
+#   enabled: true

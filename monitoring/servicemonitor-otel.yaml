@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: otel-collector-servicemonitor
+  namespace: monitoring
+  labels:
+    release: monitoring      # must match your kube-prometheus-stack release name
+spec:
+  namespaceSelector:
+    matchNames:
+      - observability-demo
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opentelemetry-collector
+  endpoints:
+    - port: metrics      # 👈 IMPORTANT: this matches the Service port name
+      interval: 15s
+      path: /metrics

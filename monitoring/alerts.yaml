@@ -1,0 +1,112 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: observability-alert-rules
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: service.rules
+      rules:
+        # 🔴 High 5xx error rate for your Node.js service
+        - alert: HighErrorRate
+          expr: |
+            sum(
+              increase(
+                http_server_duration_milliseconds_count{
+                  exported_job="observability-demo-service",
+                  http_status_code=~"5.."
+                }[5m]
+              )
+            ) > 0
+          for: 10s
+          labels:
+            severity: warning
+          annotations:
+            summary: "High 5xx error rate detected"
+            description: "5xx responses from observability-demo-service in the last minute."
+
+        # 🟠 High p95 latency (milliseconds) for your service
+        - alert: HighLatencyP95
+          expr: |
+            histogram_quantile(
+              0.95,
+              sum(
+                rate(
+                  http_server_duration_milliseconds_bucket{
+                    exported_job="observability-demo-service"
+                  }[5m]
+                )
+              ) by (le)
+            ) > 2500
+          for: 10s
+          labels:
+            severity: warning
+          annotations:
+            summary: "High p95 latency"
+            description: "95th percentile latency for observability-demo-service is above 2.5 seconds."
+
+        # 🟡 Pods in observability-demo restarting
+        - alert: PodRestartLoop
+          expr: |
+            increase(
+              kube_pod_container_status_restarts_total{
+                namespace="observability-demo"
+              }[5m]
+            ) > 0
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pod restart detected"
+            description: "One or more pods in observability-demo restarted in the last 5 minutes."
+
+
+
+
+
+
+# apiVersion: monitoring.coreos.com/v1
+# kind: PrometheusRule
+# metadata:
+#   name: observability-alert-rules
+#   namespace: monitoring
+#   labels:
+#     release: monitoring
+# spec:
+#   groups:
+#     - name: service.rules
+#       rules:
+#         - alert: HighErrorRate
+#           expr: sum(rate(http_server_requests_duration_seconds_count{code=~"5.."}[5m])) > 0.1
+#           for: 5m
+#           labels:
+#             severity: warning
+#           annotations:
+#             summary: "High 5xx error rate detected"
+#             description: "5xx error rate is above 0.1 req/s for the last 5 minutes."
+
+#         - alert: HighLatencyP95
+#           expr: |
+#             histogram_quantile(
+#               0.95,
+#               sum(
+#                 rate(http_server_requests_duration_seconds_bucket[5m])
+#               ) by (le)
+#             ) > 0.5
+#           for: 5m
+#           labels:
+#             severity: warning
+#           annotations:
+#             summary: "High p95 latency"
+#             description: "95th percentile request latency is above 0.5s for the last 5 minutes."
+
+#         - alert: PodRestartLoop
+#           expr: increase(kube_pod_container_status_restarts_total[10m]) > 3
+#           for: 10m
+#           labels:
+#             severity: warning
+#           annotations:
+#             summary: "Pod is restarting too frequently"
+#             description: "One or more pods have restarted more than 3 times in the last 10 minutes."
